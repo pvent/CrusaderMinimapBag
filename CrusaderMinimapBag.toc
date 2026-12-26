@@ -1,0 +1,11 @@
+## Interface: 20503
+## Title: CrusaderMinimapBag
+## Notes: Collects the addon buttons around the minimap in one popup you can arrange yourself.
+## Author: pvent
+## Version: 1.0.0
+## SavedVariables: CrusaderMinimapBagDB
+
+UI.lua
+Core.lua
+Bag.lua
+Options.lua
