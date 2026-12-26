@@ -184,11 +184,11 @@ end
 
 local function behaviourPage(p)
     picker(p, 0, 0, "Open the bag with", "openWith", { { "click", "A click" }, { "hover", "The mouse over it" } })
-    picker(p, 225, 0, "Position", "position", { { "button", "At the minimap button" }, { "free", "Where I put it" } }, ns.PlaceBag)
+    picker(p, 225, 0, "Position", "position", { { "button", "At the launcher button" }, { "free", "Where I put it" } }, ns.PlaceBag)
     picker(p, 0, -48, "New addon buttons go", "newButtons", { { "bag", "In the bag" }, { "map", "On the minimap" } })
     toggle(p, 0, -100, "Close when clicking elsewhere", "closeOutside")
     toggle(p, 225, -100, "Close after using a button", "closeAfterClick")
-    toggle(p, 0, -124, "Lock the minimap button", "lockLauncher")
+    toggle(p, 0, -124, "Lock the launcher button", "lockLauncher")
 
     local heading = note(p, -160, "Hide the game's own minimap buttons")
     heading:SetTextColor(0.7, 0.76, 0.82)

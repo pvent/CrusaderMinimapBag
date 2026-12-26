@@ -215,52 +215,55 @@ function ns.CreateBag()
     end)
 end
 
----------------------------------------------------------------- minimap button
+---------------------------------------------------------------- floating launcher button
 
 local function placeLauncher()
-    local a = math.rad(ns.set.angle)
-    local rx, ry = Minimap:GetWidth() / 2 + 10, Minimap:GetHeight() / 2 + 10
-    local x, y = math.cos(a), math.sin(a)
-    if GetMinimapShape and GetMinimapShape() == "SQUARE" then
-        local k = 1 / math.max(math.abs(x), math.abs(y))
-        x, y = x * k, y * k
+    if ns.db.pos.launcher then
+        ns.RestorePosition(launcher, "launcher")
+        return
     end
     launcher:ClearAllPoints()
-    launcher:SetPoint("CENTER", Minimap, "CENTER", x * rx, y * ry)
+    if Minimap and Minimap:GetLeft() then
+        launcher:SetPoint("TOPRIGHT", Minimap, "BOTTOMLEFT", -6, 6)
+    else
+        launcher:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -175, -155)
+    end
 end
 
 function ns.CreateLauncher()
-    local b = CreateFrame("Button", "CrusaderMinimapBagButton", Minimap)
+    local b = CreateFrame("Button", "CrusaderMinimapBagButton", UIParent)
     launcher = b
-    b:SetSize(31, 31)
-    b:SetFrameStrata("MEDIUM")
-    b:SetFrameLevel(8)
-    b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
-    local icon = b:CreateTexture(nil, "BACKGROUND")
-    icon:SetSize(20, 20)
-    icon:SetPoint("CENTER", 0, 1)
+    b:SetSize(30, 30)
+    b:SetFrameStrata("HIGH")
+    b:SetFrameLevel(50)
+    b:SetMovable(true)
+    b:SetClampedToScreen(true)
+    b:EnableMouse(true)
+
+    local border = ns.Fill(b, "BACKGROUND", 0.31, 0.76, 0.97, 0.85)
+    border:SetAllPoints()
+    local bg = ns.Fill(b, "BORDER", 0.06, 0.07, 0.09, 1)
+    bg:SetPoint("TOPLEFT", 1, -1)
+    bg:SetPoint("BOTTOMRIGHT", -1, 1)
+    local icon = b:CreateTexture(nil, "ARTWORK")
+    icon:SetPoint("TOPLEFT", 3, -3)
+    icon:SetPoint("BOTTOMRIGHT", -3, 3)
     icon:SetTexture("Interface\\Icons\\INV_Misc_Bag_10")
     icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-    local border = b:CreateTexture(nil, "OVERLAY")
-    border:SetSize(53, 53)
-    border:SetPoint("TOPLEFT")
-    border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    local hover = ns.Fill(b, "HIGHLIGHT", 0.31, 0.76, 0.97, 0.25)
+    hover:SetPoint("TOPLEFT", 1, -1)
+    hover:SetPoint("BOTTOMRIGHT", -1, 1)
 
     b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     b:RegisterForDrag("LeftButton")
     b:SetScript("OnDragStart", function()
         if ns.set.lockLauncher then return end
         GameTooltip:Hide()
-        b:SetScript("OnUpdate", function()
-            local mx, my = Minimap:GetCenter()
-            local x, y = GetCursorPosition()
-            local scale = Minimap:GetEffectiveScale()
-            ns.set.angle = math.deg(math.atan2(y / scale - my, x / scale - mx))
-            placeLauncher()
-        end)
+        b:StartMoving()
     end)
     b:SetScript("OnDragStop", function()
-        b:SetScript("OnUpdate", nil)
+        b:StopMovingOrSizing()
+        ns.SavePosition(b, "launcher")
         if bag:IsShown() then placeBag() end
     end)
     b:SetScript("OnClick", function(_, button)
@@ -283,9 +286,10 @@ function ns.CreateLauncher()
         GameTooltip:AddLine("CrusaderMinimapBag")
         GameTooltip:AddLine("Click: show or hide your addon buttons", 1, 1, 1)
         GameTooltip:AddLine("Right-click: options", 1, 1, 1)
-        if not ns.set.lockLauncher then GameTooltip:AddLine("Drag: move around the minimap", 1, 1, 1) end
+        if not ns.set.lockLauncher then GameTooltip:AddLine("Drag: move anywhere on screen", 1, 1, 1) end
         GameTooltip:Show()
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     placeLauncher()
+    b:Show()
 end
